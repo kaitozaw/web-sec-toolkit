@@ -12,6 +12,7 @@ class Dialect:
     ascii: str
     from_dual: str
     error_expr: str
+    comment: str
 
     def concat(self, *parts: str) -> str:
         it = iter(parts)
@@ -29,6 +30,7 @@ ORACLE = Dialect(
     ascii="ASCII",
     from_dual=" FROM dual",
     error_expr="TO_CHAR(1/0)",
+    comment="--",
 )
 
 MSSQL = Dialect(
@@ -39,6 +41,7 @@ MSSQL = Dialect(
     ascii="ASCII",
     from_dual="",
     error_expr="",  # TODO
+    comment="--",
 )
 
 POSTGRES = Dialect(
@@ -49,6 +52,7 @@ POSTGRES = Dialect(
     ascii="ASCII",
     from_dual="",
     error_expr="",  # TODO
+    comment="--",
 )
 
 MYSQL = Dialect(
@@ -59,6 +63,7 @@ MYSQL = Dialect(
     ascii="ASCII",
     from_dual="",
     error_expr="",  # TODO
+    comment="-- ",
 )
 
 BY_NAME = {d.name: d for d in (ORACLE, MSSQL, POSTGRES, MYSQL)}

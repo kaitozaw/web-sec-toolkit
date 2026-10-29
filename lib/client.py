@@ -1,18 +1,29 @@
 from __future__ import annotations
 
+from urllib.parse import urlparse
+
 import httpx
 
 
 class Target:
-    def __init__(self, host: str, session: str | None = None, timeout: float = 15.0):
+    def __init__(self, host: str, session: str | None = None, timeout: float = 15.0, http2: bool = True):
         self.base_url = f"https://{host}"
         self._session = session
         self.client = httpx.Client(
             base_url=self.base_url,
-            http2=True,
+            http2=http2,
             timeout=timeout,
             follow_redirects=False,
         )
+
+    @classmethod
+    def from_url(cls, url: str, **kw) -> "Target":
+        host = urlparse(url if "//" in url else f"//{url}").netloc
+        return cls(host, **kw)
+
+    def grab_cookie(self, name: str, path: str = "/") -> str | None:
+        resp = self.client.get(path)
+        return resp.cookies.get(name)
 
     def _cookie_header(self, inject: dict[str, str] | None) -> str:
         parts: list[str] = []

@@ -1,24 +1,7 @@
-# <Lab name>
+# <Lab title>
 
-- **URL**:
-- **Vulnerability**:
-- **DB**:
-- **Injection point**:
-- **Truth signal** (how true/false is observed):
+<lab URL>
 
-## Payload
-
-```
-```
-
-## Steps
+## Exploit
 
 1.
-
-## Result
-
-<password / flag>
-
-## Learnings
-
--
