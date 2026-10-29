@@ -1,0 +1,5 @@
+.venv/
+.vscode/
+__pycache__/
+*.pyc
+web_sec_toolkit.egg-info/
