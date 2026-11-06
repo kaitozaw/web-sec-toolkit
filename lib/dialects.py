@@ -40,7 +40,7 @@ MSSQL = Dialect(
     substr="SUBSTRING",
     ascii="ASCII",
     from_dual="",
-    error_expr="",  # TODO
+    error_expr="CAST(1/0 AS VARCHAR)",
     comment="--",
 )
 
@@ -51,7 +51,7 @@ POSTGRES = Dialect(
     substr="SUBSTR",
     ascii="ASCII",
     from_dual="",
-    error_expr="",  # TODO
+    error_expr="CAST(1/0 AS TEXT)",
     comment="--",
 )
 
@@ -62,7 +62,7 @@ MYSQL = Dialect(
     substr="SUBSTRING",
     ascii="ASCII",
     from_dual="",
-    error_expr="",  # TODO
+    error_expr="(SELECT 1 UNION SELECT 2)",
     comment="-- ",
 )
 

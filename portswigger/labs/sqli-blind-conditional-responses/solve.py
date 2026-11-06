@@ -30,7 +30,7 @@ def main() -> None:
         if not tracking_id:
             sys.exit("no TrackingId from server; pass --tracking-id")
         ask = build_ask(target, tracking_id)
-        assert ask("1=1") and not ask("1=2"), "oracle not wired correctly"
+        assert ask("1=1") and not ask("1=2"), "database not wired correctly"
         value = blind.extract_string(
             ask, EXPR, DIALECT, on_char=lambda i, c: print(f"[{i:2}] {c!r}")
         )

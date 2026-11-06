@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+import time
 from urllib.parse import urlparse
 
 import httpx
 
 
 class Target:
-    def __init__(self, host: str, session: str | None = None, timeout: float = 15.0, http2: bool = True):
+    def __init__(self, host: str, session: str | None = None, timeout: float = 15.0, http2: bool = True, retries: int = 3):
         self.base_url = f"https://{host}"
         self._session = session
+        self._retries = retries
         self.client = httpx.Client(
             base_url=self.base_url,
             http2=http2,
@@ -37,7 +39,13 @@ class Target:
         headers = dict(kw.pop("headers", {}))
         if self._session or inject:
             headers["Cookie"] = self._cookie_header(inject)
-        return self.client.get(path, headers=headers, **kw)
+        for attempt in range(self._retries + 1):
+            try:
+                return self.client.get(path, headers=headers, **kw)
+            except httpx.TransportError:
+                if attempt == self._retries:
+                    raise
+                time.sleep(0.5 * (attempt + 1))
 
     def close(self) -> None:
         self.client.close()

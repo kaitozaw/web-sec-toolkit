@@ -7,13 +7,6 @@ from .dialects import Dialect
 Ask = Callable[[str], bool]
 
 
-def conditional_error_payload(condition: str, d: Dialect, prefix: str = "xyz") -> str:
-    if not d.error_expr:
-        raise NotImplementedError(f"error_expr not defined for dialect {d.name!r}")
-    subquery = f"(SELECT CASE WHEN ({condition}) THEN {d.error_expr} ELSE '' END{d.from_dual})"
-    return d.concat(f"{prefix}'", subquery, "'")
-
-
 def extract_length(ask: Ask, expr: str, d: Dialect, max_len: int = 40) -> int:
     lo, hi = 0, max_len
     while lo < hi:
