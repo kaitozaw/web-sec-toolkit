@@ -10,6 +10,12 @@
 1. `mkdir -p portswigger/labs/<lab>` and copy both templates into it.
 2. In `solve.py`: pick the dialect and wire the oracle (`ask`) to the lab's
    truth signal. Reuse `blind.*` for length/char search.
+   - For SQLi labs, keep DB-specific SQL out of `solve.py`: every dialect
+     difference (sleep function, stacked vs inline, cast/error syntax, leak
+     regex, etc.) lives on `Dialect` in `lib/dialects.py`, so swapping `DIALECT`
+     retargets the solve. If a technique can't work on a DB, make that field
+     `None` and have `solve.py` exit with a clear message rather than emitting a
+     broken payload.
 3. Take the lab URL as a CLI arg (`Target.from_url`); derive host from it and,
    where possible, auto-grab needed cookies (`target.grab_cookie`) instead of
    hardcoding them. Keep manual overrides as optional flags.
