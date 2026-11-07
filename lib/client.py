@@ -32,7 +32,7 @@ class Target:
         if self._session:
             parts.append(f"session={self._session}")
         for name, value in (inject or {}).items():
-            parts.append(f"{name}={value}")
+            parts.append(f"{name}={value.replace(';', '%3B')}")
         return "; ".join(parts)
 
     def get(self, path: str = "/", *, inject: dict[str, str] | None = None, **kw) -> httpx.Response:

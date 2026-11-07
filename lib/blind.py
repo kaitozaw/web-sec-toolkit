@@ -7,6 +7,10 @@ from .dialects import Dialect
 Ask = Callable[[str], bool]
 
 
+def time_payload(prefix: str, cond: str, d: Dialect, delay: int) -> str:
+    return f"{prefix}{d.time_tmpl.format(cond=cond, n=delay)}{d.comment}"
+
+
 def extract_length(ask: Ask, expr: str, d: Dialect, max_len: int = 40) -> int:
     lo, hi = 0, max_len
     while lo < hi:
