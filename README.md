@@ -8,3 +8,8 @@ training targets.
 python -m venv .venv && source .venv/bin/activate && pip install -e .
 python portswigger/labs/<class>/<lab>/solve.py <lab-url>
 ```
+
+Out-of-band labs need an external OAST listener whose hostname is passed to the
+lab's `solve.py`. PortSwigger's OOB labs firewall all OAST except Burp
+Collaborator's default public server, so they require Burp Suite Professional
+(interactsh and other servers are blocked).
