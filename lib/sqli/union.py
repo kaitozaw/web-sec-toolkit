@@ -5,7 +5,7 @@ import re
 import sys
 from typing import Callable, Iterator
 
-from .client import Target, base_parser
+from ..client import Target, base_parser
 from .dialects import BY_NAME, CANDIDATES, Dialect
 
 MARKER = "qZvq9"

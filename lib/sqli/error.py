@@ -5,7 +5,7 @@ import re
 import sys
 from typing import Callable
 
-from .client import Target, base_parser
+from ..client import Target, base_parser
 from .dialects import CANDIDATES, Dialect
 
 # The lab oracle: send one raw payload at the injection point, return the body.

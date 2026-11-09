@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from lib import union
+from lib.sqli import union
 
 
 def work(u: union.Union) -> bool:

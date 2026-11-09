@@ -9,5 +9,5 @@ description = "Scripts for solving PortSwigger Web Security Academy labs (BSCP p
 requires-python = ">=3.10"
 dependencies = ["httpx[http2]"]
 
-[tool.setuptools]
-packages = ["lib"]
+[tool.setuptools.packages.find]
+include = ["lib*"]

@@ -4,7 +4,7 @@ import argparse
 import sys
 from typing import Callable
 
-from .client import Target, base_parser
+from ..client import Target, base_parser
 from .dialects import CANDIDATES, Dialect
 
 Oracle = Callable[[Dialect, str], bool]

@@ -5,5 +5,5 @@ https://portswigger.net/web-security/sql-injection/examining-the-database/lab-qu
 
 ## Exploit
 
-1. python portswigger/labs/sqli-query-database-type/solve.py <lab-url>
+1. python portswigger/labs/sqli/query-database-type/solve.py <lab-url>
 2. The database version is printed to the terminal.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from lib import error
+from lib.sqli import error
 from lib.client import Target
 
 EXPR = "SELECT password FROM users WHERE username='administrator'"
