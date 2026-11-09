@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import argparse
 import time
 from urllib.parse import urlparse
 
 import httpx
+
+
+def base_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("url")
+    ap.add_argument("--session")
+    return ap
 
 
 class Target:

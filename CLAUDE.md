@@ -1,31 +1,26 @@
 # CLAUDE.md
 
-## Comment policy
+## Comments
+No module docstrings/header comments; minimal in-code comments.
 
-- No module-level docstrings or header comments.
-- Keep in-code comments to a minimum.
+## Design
+`lib/` holds reusable machinery; each `solve.py` is thin and lab-specific. A lab
+defines an *oracle* (one function that probes the target) and hands it to a
+library *driver* (`<module>.solve(...)`) that runs detect → extract → print.
+Parsers extend `client.base_parser()`. Take the URL as a CLI arg
+(`Target.from_url`); auto-grab cookies (`target.grab_cookie`). Lift a shared flow
+into a `lib` driver once two labs need it.
 
-## Lab workflow
+## SQLi
+All DB-specific SQL lives on `Dialect` (`lib/dialects.py`); never in `solve.py`.
+Unsupported technique → field `None` → exit cleanly. Dialect is auto-detected
+from `CANDIDATES` + each `dialect.fingerprint`, never hardcoded. Channels:
+- UNION → `union.fit`/`solve` (column count + reflected marker); lab gives `work(u)`.
+- Boolean/time → `blind.detect`/`solve`, oracle `(dialect, condition) -> bool`.
+- Error-leak → `error.detect`/`solve` (sentinel round-trip via `error_cast`+`leak_re`); lab gives `make_inject`.
 
-1. `mkdir -p portswigger/labs/<lab>` and copy both templates into it.
-2. In `solve.py`: pick the dialect and wire the oracle (`ask`) to the lab's
-   truth signal. Reuse `blind.*` for length/char search.
-   - For SQLi labs, keep DB-specific SQL out of `solve.py`: every dialect
-     difference (sleep function, stacked vs inline, cast/error syntax, leak
-     regex, etc.) lives on `Dialect` in `lib/dialects.py`, so swapping `DIALECT`
-     retargets the solve. If a technique can't work on a DB, make that field
-     `None` and have `solve.py` exit with a clear message rather than emitting a
-     broken payload.
-3. Take the lab URL as a CLI arg (`Target.from_url`); derive host from it and,
-   where possible, auto-grab needed cookies (`target.grab_cookie`) instead of
-   hardcoding them. Keep manual overrides as optional flags.
-4. Run `python portswigger/labs/<lab>/solve.py <lab-url>` and act on the result.
-5. Record the result in `notes.md`.
-
-## notes.md format
-
-Lab title, URL, and the final exploit steps only — a few numbered lines, enough
-to reproduce the solve and nothing more. No scratch work, theory, or dead ends.
+## notes.md
+Lab title, URL, and the final exploit steps only — a few numbered lines.
 
 ```
 # <Lab title>
