@@ -17,6 +17,8 @@ class Dialect:
     error_cast: str | None
     leak_re: str | None
     version: str | None
+    tables_table: str | None
+    columns_table: str | None
 
     def concat(self, *parts: str) -> str:
         it = iter(parts)
@@ -39,6 +41,8 @@ ORACLE = Dialect(
     error_cast=None,
     leak_re=None,
     version="(SELECT banner FROM v$version WHERE rownum=1)",
+    tables_table="all_tables",
+    columns_table="all_tab_columns",
 )
 
 MSSQL = Dialect(
@@ -54,6 +58,8 @@ MSSQL = Dialect(
     error_cast="CAST(({expr}) AS int)",
     leak_re=r"converting the \w+ value '([^']*)' to data type",
     version="@@version",
+    tables_table="information_schema.tables",
+    columns_table="information_schema.columns",
 )
 
 POSTGRES = Dialect(
@@ -69,6 +75,8 @@ POSTGRES = Dialect(
     error_cast="CAST(({expr}) AS int)",
     leak_re=r'invalid input syntax for type \w+: "([^"]*)"',
     version="version()",
+    tables_table="information_schema.tables",
+    columns_table="information_schema.columns",
 )
 
 MYSQL = Dialect(
@@ -84,6 +92,8 @@ MYSQL = Dialect(
     error_cast=None,
     leak_re=None,
     version="@@version",
+    tables_table="information_schema.tables",
+    columns_table="information_schema.columns",
 )
 
 BY_NAME = {d.name: d for d in (ORACLE, MSSQL, POSTGRES, MYSQL)}
