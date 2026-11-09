@@ -55,6 +55,18 @@ class Target:
                     raise
                 time.sleep(0.5 * (attempt + 1))
 
+    def post(self, path: str = "/", *, content: str | bytes | None = None, inject: dict[str, str] | None = None, **kw) -> httpx.Response:
+        headers = dict(kw.pop("headers", {}))
+        if self._session or inject:
+            headers["Cookie"] = self._cookie_header(inject)
+        for attempt in range(self._retries + 1):
+            try:
+                return self.client.post(path, content=content, headers=headers, **kw)
+            except httpx.TransportError:
+                if attempt == self._retries:
+                    raise
+                time.sleep(0.5 * (attempt + 1))
+
     def close(self) -> None:
         self.client.close()
 
