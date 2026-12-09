@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+import argparse
+import sys
+from dataclasses import dataclass
+from urllib.parse import urlparse
+
+from ..browser import launch
+from ..client import base_parser
+from . import contexts, deliver
+
+
+@dataclass
+class Hit:
+    delivery: str
+    context: str
+    payload: str
+    url: str
+
+
+def arg_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(parents=[base_parser()])
+    ap.add_argument("--path", default="/")
+    ap.add_argument("--param", default="search")
+    ap.add_argument("--base", action="append", metavar="KEY=VALUE", default=[])
+    ap.add_argument("--click", metavar="SELECTOR")
+    ap.add_argument("--deliver", choices=["query", "fragment", "hashchange"])
+    ap.add_argument("--context", choices=[c.name for c in contexts.CANDIDATES])
+    ap.add_argument("--form-view", metavar="PATH")
+    ap.add_argument("--form-field", action="append", metavar="KEY=VALUE", default=[])
+    ap.add_argument("--submit", default="button[type=submit]")
+    ap.add_argument("--js", default=contexts.ALERT)
+    ap.add_argument("--headful", action="store_true")
+    return ap
+
+
+def _deliveries(name: str | None) -> list[deliver.Delivery]:
+    if name is None:
+        return deliver.CANDIDATES
+    return [d for d in deliver.ALL if d.name == name]
+
+
+def _base(pairs: list[str]) -> dict[str, str]:
+    return dict(p.split("=", 1) for p in pairs)
+
+
+def _contexts(name: str | None, probe: str) -> list[contexts.Context]:
+    if name:
+        return [c for c in contexts.CANDIDATES if c.name == name]
+    return contexts.ranked(probe)
+
+
+def _form(browser, args: argparse.Namespace) -> Hit | None:
+    extra = {f"[name={k}]": v for k, v in _base(args.form_field).items()}
+    for ctx in _contexts(args.context, ""):
+        for payload in ctx.payloads(args.js):
+            fields = {f"[name={args.param}]": payload, **extra}
+            if browser.form_fired(args.form_view, fields, args.submit):
+                return Hit("form", ctx.name, payload, args.form_view)
+    return None
+
+
+def solve(args: argparse.Namespace) -> Hit | None:
+    host = urlparse(args.url if "//" in args.url else f"//{args.url}").netloc
+    base = _base(args.base)
+    after = (lambda page: page.click(args.click)) if args.click else None
+    with launch(host, session=args.session, headless=not args.headful) as browser:
+        if args.form_view:
+            return _form(browser, args)
+        for d in _deliveries(args.deliver):
+            prime = d.prime(args.path, base)
+            probe = browser.dom(d.url(args.path, args.param, contexts.MARKER, base))
+            if not d.blind and contexts.MARKER not in probe:
+                continue
+            for ctx in _contexts(args.context, probe):
+                for payload in ctx.payloads(args.js):
+                    url = d.url(args.path, args.param, payload, base)
+                    if browser.fired(url, after=after, prime=prime):
+                        return Hit(d.name, ctx.name, payload, url)
+    return None
+
+
+def report(hit: Hit | None) -> None:
+    if hit is None:
+        sys.exit("no payload fired; check --path / --param / --deliver")
+    print("delivery:", hit.delivery)
+    print("context: ", hit.context)
+    print("payload: ", hit.payload)
+    print("url:     ", hit.url)
+
+
+def main() -> None:
+    report(solve(arg_parser().parse_args()))
+
+
+if __name__ == "__main__":
+    main()

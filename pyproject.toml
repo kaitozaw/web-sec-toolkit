@@ -7,7 +7,7 @@ name = "web-sec-toolkit"
 version = "0.1.0"
 description = "Scripts for solving PortSwigger Web Security Academy labs (BSCP prep)"
 requires-python = ">=3.10"
-dependencies = ["httpx[http2]"]
+dependencies = ["httpx[http2]", "playwright"]
 
 [tool.setuptools.packages.find]
 include = ["lib*"]
