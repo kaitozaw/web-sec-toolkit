@@ -5,9 +5,10 @@ from urllib.parse import urlencode
 
 
 @dataclass
-class Delivery:
+class Source:
     name: str
     blind: bool = False
+    fragment: str = ""
 
     def url(self, path: str, param: str, value: str, base: dict[str, str] | None = None) -> str:
         raise NotImplementedError
@@ -16,14 +17,15 @@ class Delivery:
         return None
 
 
-class Query(Delivery):
+class Query(Source):
     def url(self, path, param, value, base=None):
         params = dict(base or {})
         params[param] = value
-        return f"{path}?{urlencode(params)}"
+        url = f"{path}?{urlencode(params)}"
+        return f"{url}#{self.fragment}" if self.fragment else url
 
 
-class Fragment(Delivery):
+class Fragment(Source):
     def url(self, path, param, value, base=None):
         qs = f"?{urlencode(base)}" if base else ""
         return f"{path}{qs}#{value}"
@@ -35,8 +37,9 @@ class HashChange(Fragment):
 
 
 QUERY = Query("query")
+QUERY_FOCUS = Query("query-focus", fragment="x")
 FRAGMENT = Fragment("fragment")
 HASHCHANGE = HashChange("hashchange", blind=True)
 
-CANDIDATES = [QUERY, FRAGMENT]
-ALL = [QUERY, FRAGMENT, HASHCHANGE]
+CANDIDATES = [QUERY, FRAGMENT, QUERY_FOCUS]
+ALL = [QUERY, QUERY_FOCUS, FRAGMENT, HASHCHANGE]

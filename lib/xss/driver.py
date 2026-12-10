@@ -7,12 +7,12 @@ from urllib.parse import urlparse
 
 from ..browser import launch
 from ..client import base_parser
-from . import contexts, deliver
+from . import contexts, source
 
 
 @dataclass
 class Hit:
-    delivery: str
+    source: str
     context: str
     payload: str
     url: str
@@ -24,7 +24,7 @@ def arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--param", default="search")
     ap.add_argument("--base", action="append", metavar="KEY=VALUE", default=[])
     ap.add_argument("--click", metavar="SELECTOR")
-    ap.add_argument("--deliver", choices=["query", "fragment", "hashchange"])
+    ap.add_argument("--source", choices=["query", "query-focus", "fragment", "hashchange"])
     ap.add_argument("--context", choices=[c.name for c in contexts.CANDIDATES])
     ap.add_argument("--form-view", metavar="PATH")
     ap.add_argument("--form-field", action="append", metavar="KEY=VALUE", default=[])
@@ -34,10 +34,10 @@ def arg_parser() -> argparse.ArgumentParser:
     return ap
 
 
-def _deliveries(name: str | None) -> list[deliver.Delivery]:
+def _sources(name: str | None) -> list[source.Source]:
     if name is None:
-        return deliver.CANDIDATES
-    return [d for d in deliver.ALL if d.name == name]
+        return source.CANDIDATES
+    return [d for d in source.ALL if d.name == name]
 
 
 def _base(pairs: list[str]) -> dict[str, str]:
@@ -63,11 +63,17 @@ def _form(browser, args: argparse.Namespace) -> Hit | None:
 def solve(args: argparse.Namespace) -> Hit | None:
     host = urlparse(args.url if "//" in args.url else f"//{args.url}").netloc
     base = _base(args.base)
-    after = (lambda page: page.click(args.click)) if args.click else None
+    def _click(page):
+        try:
+            page.click(args.click, timeout=2000)
+        except Exception:
+            pass
+
+    after = _click if args.click else None
     with launch(host, session=args.session, headless=not args.headful) as browser:
         if args.form_view:
             return _form(browser, args)
-        for d in _deliveries(args.deliver):
+        for d in _sources(args.source):
             prime = d.prime(args.path, base)
             probe = browser.dom(d.url(args.path, args.param, contexts.MARKER, base))
             if not d.blind and contexts.MARKER not in probe:
@@ -82,8 +88,8 @@ def solve(args: argparse.Namespace) -> Hit | None:
 
 def report(hit: Hit | None) -> None:
     if hit is None:
-        sys.exit("no payload fired; check --path / --param / --deliver")
-    print("delivery:", hit.delivery)
+        sys.exit("no payload fired; check --path / --param / --source")
+    print("source:  ", hit.source)
     print("context: ", hit.context)
     print("payload: ", hit.payload)
     print("url:     ", hit.url)
