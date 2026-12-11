@@ -15,9 +15,12 @@ once two labs need it.
 Lab dir names group by defence so sibling labs sort together:
 `<class>-<defence>-<what>`, where `<defence>` is `blocked` (tag/attribute
 filtering, allowlist or blocklist alike), `encoded` (HTML entity-encoding) or
-`escaped` (JS backslash-escaping) — e.g. `reflected-encoded-js-string-angle-brackets`.
-Keep a context token in `<what>` when it is what distinguishes two labs with the
-same defence.
+`escaped` (character escaping) — e.g. `reflected-encoded-angle-brackets-double-quotes`.
+`<what>` names the characters blocked/encoded/escaped, not the sink or the
+exploit technique. When two labs share the same defence and differ only by
+sink, append a numeric suffix (`-1`, `-2`) and let each notes.md title say
+which is which (e.g. `reflected-encoded-angle-brackets-1` vs
+`reflected-encoded-angle-brackets-2`).
 
 ## SQLi
 All DB-specific SQL lives on `Dialect` (`lib/sqli/dialects.py`); never in `solve.py`.

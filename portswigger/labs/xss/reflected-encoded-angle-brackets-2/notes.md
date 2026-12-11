@@ -4,5 +4,5 @@ https://portswigger.net/web-security/cross-site-scripting/contexts/lab-javascrip
 
 ## Exploit
 
-1. `python portswigger/labs/xss/reflected-encoded-js-string-angle-brackets/solve.py <lab-url>`
+1. `python portswigger/labs/xss/reflected-encoded-angle-brackets-2/solve.py <lab-url>`
 2. Load the printed URL in the lab browser.

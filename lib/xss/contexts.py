@@ -38,6 +38,10 @@ def _in_script(dom: str) -> bool:
     return bool(re.search(r'(?is)<script\b[^>]*>(?:(?!</script>).)*' + MARKER, dom))
 
 
+def _in_template(dom: str) -> bool:
+    return bool(re.search(r'`[^`]*' + MARKER, dom))
+
+
 def _ng_app(dom: str) -> bool:
     return "ng-app" in dom
 
@@ -62,6 +66,15 @@ ACCESSKEY = Context(
     "accesskey",
     ["'accesskey='x'onclick='{js}", '"accesskey="x"onclick="{js}'],
     _in_attr,
+)
+ONCLICK = Context(
+    "onclick",
+    ["https://x?&apos;-{js}-&apos;", "https://x?&apos;;{js}//"],
+)
+TEMPLATE_LITERAL = Context(
+    "template-literal",
+    ["${{{js}}}"],
+    _in_template,
 )
 HREF = Context(
     "href",
@@ -106,8 +119,9 @@ CUSTOM_TAG = Context(
     ["<xss id=x onfocus={js} tabindex=1>"],
 )
 
-CANDIDATES = [HTML_TEXT, HREF, ATTRIBUTE, ATTRIBUTE_EVENT, ACCESSKEY, SELECT, SCRIPT_STRING,
-              ANGULAR, EVAL, STORED, SVG_ONBEGIN, SVG_ANIMATE, CUSTOM_TAG]
+CANDIDATES = [HTML_TEXT, HREF, ATTRIBUTE, ATTRIBUTE_EVENT, ACCESSKEY, SELECT,
+              TEMPLATE_LITERAL, SCRIPT_STRING, ANGULAR, EVAL, STORED, SVG_ONBEGIN, SVG_ANIMATE,
+              CUSTOM_TAG]
 
 
 def ranked(dom: str) -> list[Context]:
