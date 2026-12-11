@@ -72,7 +72,7 @@ SELECT = Context(
 SCRIPT_STRING = Context(
     "script-string",
     ["</script><img src=1 onerror={js}>", "</script><svg onload={js}>", "</script><script>{js}</script>",
-     "';{js}//", "\";{js}//", "'-{js}-'"],
+     "';{js}//", "\";{js}//", "'-{js}-'", "\\'-{js}//", "\\';{js}//"],
     _in_script,
 )
 ANGULAR = Context(

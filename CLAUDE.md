@@ -22,6 +22,11 @@ from `CANDIDATES` + each `dialect.fingerprint`, never hardcoded. Channels:
 
 ## notes.md
 Lab title, URL, and the final exploit steps only — a few numbered lines.
+When the printed URL simply fires on load with no further action, use the
+default step 2 verbatim: `Load the printed URL in the lab browser.` — no
+explanation of how/why it fires. Only deviate for a genuine extra action
+(exploit-server delivery, building a URL by hand, clicking a link, posting a
+comment).
 
 ```
 # <Lab title>
