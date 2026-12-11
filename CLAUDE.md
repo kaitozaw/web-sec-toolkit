@@ -12,6 +12,13 @@ extend `client.base_parser()`. Take the URL as a CLI arg (`Target.from_url`);
 auto-grab cookies (`target.grab_cookie`). Lift a shared flow into a `lib` driver
 once two labs need it.
 
+Lab dir names group by defence so sibling labs sort together:
+`<class>-<defence>-<what>`, where `<defence>` is `blocked` (tag/attribute
+filtering, allowlist or blocklist alike), `encoded` (HTML entity-encoding) or
+`escaped` (JS backslash-escaping) — e.g. `reflected-encoded-js-string-angle-brackets`.
+Keep a context token in `<what>` when it is what distinguishes two labs with the
+same defence.
+
 ## SQLi
 All DB-specific SQL lives on `Dialect` (`lib/sqli/dialects.py`); never in `solve.py`.
 Unsupported technique → field `None` → exit cleanly. Dialect is auto-detected

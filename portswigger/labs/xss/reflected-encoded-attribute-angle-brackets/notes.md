@@ -4,5 +4,5 @@ https://portswigger.net/web-security/cross-site-scripting/contexts/lab-attribute
 
 ## Exploit
 
-1. `python portswigger/labs/xss/reflected-attribute-angle-brackets-encoded/solve.py <lab-url>`
+1. `python portswigger/labs/xss/reflected-encoded-attribute-angle-brackets/solve.py <lab-url>`
 2. Load the printed URL in the lab browser.
