@@ -51,6 +51,11 @@ HTML_TEXT = Context(
     ["<img src=1 onerror={js}>", "<svg onload={js}>", "<script>{js}</script>"],
     _in_text,
 )
+CSP = Context(
+    "csp",
+    ["<script>{js}</script>"],
+    _in_text,
+)
 ATTRIBUTE = Context(
     "attribute",
     ['"><img src=1 onerror={js}>', '"><svg onload={js}>', '"><script>{js}</script>',
@@ -123,7 +128,7 @@ CUSTOM_TAG = Context(
     ["<xss id=x onfocus={js} tabindex=1>"],
 )
 
-CANDIDATES = [HTML_TEXT, HREF, ATTRIBUTE, ATTRIBUTE_EVENT, ACCESSKEY, SELECT,
+CANDIDATES = [HTML_TEXT, CSP, HREF, ATTRIBUTE, ATTRIBUTE_EVENT, ACCESSKEY, SELECT,
               TEMPLATE_LITERAL, JS_URL, SCRIPT_STRING, ANGULAR, EVAL, STORED, SVG_ONBEGIN,
               SVG_ANIMATE, CUSTOM_TAG]
 

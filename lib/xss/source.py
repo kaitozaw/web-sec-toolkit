@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 
 @dataclass
@@ -21,13 +21,13 @@ class Query(Source):
     def url(self, path, param, value, base=None):
         params = dict(base or {})
         params[param] = value
-        url = f"{path}?{urlencode(params)}"
+        url = f"{path}?{urlencode(params, quote_via=quote)}"
         return f"{url}#{self.fragment}" if self.fragment else url
 
 
 class Fragment(Source):
     def url(self, path, param, value, base=None):
-        qs = f"?{urlencode(base)}" if base else ""
+        qs = f"?{urlencode(base, quote_via=quote)}" if base else ""
         return f"{path}{qs}#{value}"
 
 
