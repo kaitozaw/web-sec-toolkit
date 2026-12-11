@@ -33,13 +33,15 @@ class Browser:
         self.page.wait_for_timeout(int(wait * 1000))
         return self.page.content()
 
-    def form_fired(self, view: str, fields: dict[str, str], submit: str, *, wait: float = 1.5) -> bool:
+    def form_fired(self, view: str, fields: dict[str, str], submit: str, *, wait: float = 1.5, after=None) -> bool:
         self.page.goto(view, wait_until="load")
         for selector, value in fields.items():
             self.page.fill(selector, value)
         self.page.click(submit)
         self.page.wait_for_timeout(int(wait * 1000))
         self.page.goto(view, wait_until="load")
+        if after is not None:
+            after(self.page)
         self.page.wait_for_timeout(int(wait * 1000))
         return bool(self.page.evaluate("window.__xss === true"))
 

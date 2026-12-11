@@ -37,7 +37,7 @@ def arg_parser() -> argparse.ArgumentParser:
 def _sources(name: str | None) -> list[source.Source]:
     if name is None:
         return source.CANDIDATES
-    return [d for d in source.ALL if d.name == name]
+    return [src for src in source.ALL if src.name == name]
 
 
 def _base(pairs: list[str]) -> dict[str, str]:
@@ -50,12 +50,12 @@ def _contexts(name: str | None, probe: str) -> list[contexts.Context]:
     return contexts.ranked(probe)
 
 
-def _form(browser, args: argparse.Namespace) -> Hit | None:
+def _form(browser, args: argparse.Namespace, after=None) -> Hit | None:
     extra = {f"[name={k}]": v for k, v in _base(args.form_field).items()}
     for ctx in _contexts(args.context, ""):
         for payload in ctx.payloads(args.js):
             fields = {f"[name={args.param}]": payload, **extra}
-            if browser.form_fired(args.form_view, fields, args.submit):
+            if browser.form_fired(args.form_view, fields, args.submit, after=after):
                 return Hit("form", ctx.name, payload, args.form_view)
     return None
 
@@ -72,17 +72,17 @@ def solve(args: argparse.Namespace) -> Hit | None:
     after = _click if args.click else None
     with launch(host, session=args.session, headless=not args.headful) as browser:
         if args.form_view:
-            return _form(browser, args)
-        for d in _sources(args.source):
-            prime = d.prime(args.path, base)
-            probe = browser.dom(d.url(args.path, args.param, contexts.MARKER, base))
-            if not d.blind and contexts.MARKER not in probe:
+            return _form(browser, args, after)
+        for src in _sources(args.source):
+            prime = src.prime(args.path, base)
+            probe = browser.dom(src.url(args.path, args.param, contexts.MARKER, base))
+            if not src.blind and contexts.MARKER not in probe:
                 continue
             for ctx in _contexts(args.context, probe):
                 for payload in ctx.payloads(args.js):
-                    url = d.url(args.path, args.param, payload, base)
+                    url = src.url(args.path, args.param, payload, base)
                     if browser.fired(url, after=after, prime=prime):
-                        return Hit(d.name, ctx.name, payload, url)
+                        return Hit(src.name, ctx.name, payload, url)
     return None
 
 

