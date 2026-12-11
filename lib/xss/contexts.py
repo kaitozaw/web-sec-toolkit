@@ -76,6 +76,10 @@ TEMPLATE_LITERAL = Context(
     ["${{{js}}}"],
     _in_template,
 )
+JS_URL = Context(
+    "js-url",
+    ["'}},x=x=>{{throw/**/onerror=alert,1337}},toString=x,window+'',{{x:'"],
+)
 HREF = Context(
     "href",
     ["javascript:{js}"],
@@ -120,8 +124,8 @@ CUSTOM_TAG = Context(
 )
 
 CANDIDATES = [HTML_TEXT, HREF, ATTRIBUTE, ATTRIBUTE_EVENT, ACCESSKEY, SELECT,
-              TEMPLATE_LITERAL, SCRIPT_STRING, ANGULAR, EVAL, STORED, SVG_ONBEGIN, SVG_ANIMATE,
-              CUSTOM_TAG]
+              TEMPLATE_LITERAL, JS_URL, SCRIPT_STRING, ANGULAR, EVAL, STORED, SVG_ONBEGIN,
+              SVG_ANIMATE, CUSTOM_TAG]
 
 
 def ranked(dom: str) -> list[Context]:
