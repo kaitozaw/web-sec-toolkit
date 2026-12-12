@@ -8,6 +8,7 @@ from urllib.parse import quote, urlencode
 class Source:
     name: str
     blind: bool = False
+    auto: bool = True
     fragment: str = ""
 
     def url(self, path: str, param: str, value: str, base: dict[str, str] | None = None) -> str:
@@ -37,9 +38,9 @@ class HashChange(Fragment):
 
 
 QUERY = Query("query")
-QUERY_FOCUS = Query("query-focus", fragment="x")
 FRAGMENT = Fragment("fragment")
-HASHCHANGE = HashChange("hashchange", blind=True)
+QUERY_FOCUS = Query("query-focus", fragment="x")
+HASHCHANGE = HashChange("hashchange", blind=True, auto=False)
 
-CANDIDATES = [QUERY, FRAGMENT, QUERY_FOCUS]
-ALL = [QUERY, QUERY_FOCUS, FRAGMENT, HASHCHANGE]
+ALL = [QUERY, FRAGMENT, QUERY_FOCUS, HASHCHANGE]
+CANDIDATES = [s for s in ALL if s.auto]

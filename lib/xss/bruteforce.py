@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.parse import urlparse
 
 import httpx
@@ -14,58 +16,9 @@ WORKERS = 10
 TIMEOUT = 15.0
 RETRIES = 2
 
-TAGS = [
-    "a", "abbr", "acronym", "address", "applet", "area", "article", "aside", "audio",
-    "b", "base", "bdi", "bdo", "big", "blink", "blockquote", "body", "br", "button",
-    "canvas", "caption", "center", "cite", "code", "col", "colgroup", "command",
-    "content", "data", "datalist", "dd", "del", "details", "dfn", "dialog", "dir",
-    "div", "dl", "dt", "element", "em", "embed", "fieldset", "figcaption", "figure",
-    "font", "footer", "form", "frame", "frameset", "h1", "head", "header", "hgroup",
-    "hr", "html", "i", "iframe", "image", "img", "input", "ins", "kbd", "keygen",
-    "label", "legend", "li", "link", "listing", "main", "map", "mark", "marquee",
-    "menu", "menuitem", "meta", "meter", "multicol", "nav", "nextid", "nobr",
-    "noembed", "noframes", "noscript", "object", "ol", "optgroup", "option", "output",
-    "p", "param", "picture", "plaintext", "pre", "progress", "q", "rb", "rp", "rt",
-    "rtc", "ruby", "s", "samp", "script", "section", "select", "shadow", "slot",
-    "small", "source", "spacer", "span", "strike", "strong", "style", "sub", "summary",
-    "sup", "svg", "animate", "animatemotion", "animatetransform", "set", "table",
-    "tbody", "td", "template", "textarea", "tfoot", "th", "thead", "time", "title",
-    "tr", "track", "tt", "u", "ul", "var", "video", "wbr", "xmp",
-]
-
-EVENTS = [
-    "onafterprint", "onanimationcancel", "onanimationend", "onanimationiteration",
-    "onanimationstart", "onauxclick", "onbeforecopy", "onbeforecut", "onbeforeinput",
-    "onbeforematch", "onbeforepaste", "onbeforeprint", "onbeforetoggle",
-    "onbeforeunload", "onbegin", "onblur", "oncancel", "oncanplay", "oncanplaythrough",
-    "onchange", "onclick", "onclose", "oncommand", "oncontentvisibilityautostatechange",
-    "oncontextmenu", "oncopy", "oncuechange", "oncut", "ondblclick", "ondrag",
-    "ondragend", "ondragenter", "ondragexit", "ondragleave", "ondragover",
-    "ondragstart", "ondrop", "ondurationchange", "onend", "onended", "onerror",
-    "onfocus", "onfocusin", "onfocusout", "onformdata", "onfullscreenchange",
-    "ongesturechange", "ongestureend", "ongesturestart", "ongotpointercapture",
-    "onhashchange", "oninput", "oninvalid", "onkeydown", "onkeypress", "onkeyup",
-    "onload", "onloadeddata", "onloadedmetadata", "onloadstart", "onlocation",
-    "onlostpointercapture", "onmessage", "onmousedown", "onmouseenter", "onmouseleave",
-    "onmousemove", "onmouseout", "onmouseover", "onmouseup", "onmousewheel",
-    "onmozfullscreenchange", "onpagehide", "onpagereveal", "onpageshow", "onpageswap",
-    "onpaste", "onpause", "onplay", "onplaying", "onpointercancel", "onpointerdown",
-    "onpointerenter", "onpointerleave", "onpointermove", "onpointerout",
-    "onpointerover", "onpointerrawupdate", "onpointerup", "onpopstate", "onprogress",
-    "onpromptaction", "onpromptdismiss", "onratechange", "onrepeat", "onreset",
-    "onresize", "onscroll", "onscrollend", "onscrollsnapchange", "onscrollsnapchanging",
-    "onsearch", "onsecuritypolicyviolation", "onseeked", "onseeking", "onselect",
-    "onselectionchange", "onselectstart", "onslotchange", "onstream", "onsubmit",
-    "onsuspend", "ontimeupdate", "ontoggle", "ontouchcancel", "ontouchend",
-    "ontouchmove", "ontouchstart", "ontransitioncancel", "ontransitionend",
-    "ontransitionrun", "ontransitionstart", "onunhandledrejection", "onunload",
-    "onvalidationstatuschange", "onvolumechange", "onwaiting", "onwebkitanimationend",
-    "onwebkitanimationiteration", "onwebkitanimationstart", "onwebkitfullscreenchange",
-    "onwebkitmouseforcechanged", "onwebkitmouseforcedown", "onwebkitmouseforceup",
-    "onwebkitmouseforcewillbegin", "onwebkitneedkey",
-    "onwebkitplaybacktargetavailabilitychanged", "onwebkitpresentationmodechanged",
-    "onwebkittransitionend", "onwebkitwillrevealbottom", "onwheel",
-]
+_DATA = Path(__file__).parent / "data"
+TAGS = json.loads((_DATA / "tags.json").read_text())
+EVENTS = json.loads((_DATA / "events.json").read_text())
 
 
 def _base_url(url: str) -> str:
@@ -73,8 +26,6 @@ def _base_url(url: str) -> str:
     return f"{p.scheme or 'https'}://{p.netloc}"
 
 
-# The lab throttles concurrent requests on a shared connection, so each probe
-# gets its own short-lived HTTP/1.1 client and WORKERS is kept modest.
 def _allowed(base, cookies, path, param, markup) -> bool:
     probe = f"{MARKER}{markup}"
     for attempt in range(RETRIES + 1):

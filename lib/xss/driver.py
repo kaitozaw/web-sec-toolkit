@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -23,15 +24,20 @@ def arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--path", default="/")
     ap.add_argument("--param", default="search")
     ap.add_argument("--base", action="append", metavar="KEY=VALUE", default=[])
-    ap.add_argument("--click", metavar="SELECTOR")
-    ap.add_argument("--source", choices=["query", "query-focus", "fragment", "hashchange"])
+    ap.add_argument("--source", choices=["query", "fragment", "query-focus", "hashchange"])
     ap.add_argument("--context", choices=[c.name for c in contexts.CANDIDATES])
+    ap.add_argument("--payload", metavar="MARKUP", help="exact breakout markup to fire; {js} is replaced by --js")
+    ap.add_argument("--js", default=contexts.ALERT)
     ap.add_argument("--form-view", metavar="PATH")
     ap.add_argument("--form-field", action="append", metavar="KEY=VALUE", default=[])
     ap.add_argument("--submit", default="button[type=submit]")
-    ap.add_argument("--js", default=contexts.ALERT)
+    ap.add_argument("--click", metavar="SELECTOR")
     ap.add_argument("--headful", action="store_true")
     return ap
+
+
+def _base(pairs: list[str]) -> dict[str, str]:
+    return dict(p.split("=", 1) for p in pairs)
 
 
 def _sources(name: str | None) -> list[source.Source]:
@@ -40,23 +46,27 @@ def _sources(name: str | None) -> list[source.Source]:
     return [src for src in source.ALL if src.name == name]
 
 
-def _base(pairs: list[str]) -> dict[str, str]:
-    return dict(p.split("=", 1) for p in pairs)
-
-
 def _contexts(name: str | None, probe: str) -> list[contexts.Context]:
     if name:
         return [c for c in contexts.CANDIDATES if c.name == name]
     return contexts.ranked(probe)
 
 
+def _vectors(args: argparse.Namespace, probe: str) -> Iterator[tuple[str, str]]:
+    if args.payload is not None:
+        yield "custom", args.payload.replace("{js}", args.js)
+        return
+    for ctx in _contexts(args.context, probe):
+        for payload in ctx.payloads(args.js):
+            yield ctx.name, payload
+
+
 def _form(browser, args: argparse.Namespace, after=None) -> Hit | None:
     extra = {f"[name={k}]": v for k, v in _base(args.form_field).items()}
-    for ctx in _contexts(args.context, ""):
-        for payload in ctx.payloads(args.js):
-            fields = {f"[name={args.param}]": payload, **extra}
-            if browser.form_fired(args.form_view, fields, args.submit, after=after):
-                return Hit("form", ctx.name, payload, args.form_view)
+    for label, payload in _vectors(args, ""):
+        fields = {f"[name={args.param}]": payload, **extra}
+        if browser.form_fired(args.form_view, fields, args.submit, after=after):
+            return Hit("form", label, payload, args.form_view)
     return None
 
 
@@ -78,11 +88,10 @@ def solve(args: argparse.Namespace) -> Hit | None:
             probe = browser.dom(src.url(args.path, args.param, contexts.MARKER, base))
             if not src.blind and contexts.MARKER not in probe:
                 continue
-            for ctx in _contexts(args.context, probe):
-                for payload in ctx.payloads(args.js):
-                    url = src.url(args.path, args.param, payload, base)
-                    if browser.fired(url, after=after, prime=prime):
-                        return Hit(src.name, ctx.name, payload, url)
+            for label, payload in _vectors(args, probe):
+                url = src.url(args.path, args.param, payload, base)
+                if browser.fired(url, after=after, prime=prime):
+                    return Hit(src.name, label, payload, url)
     return None
 
 
