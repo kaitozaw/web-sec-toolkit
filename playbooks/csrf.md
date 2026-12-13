@@ -10,7 +10,7 @@ Delivers to the victim on run; the lab solves itself. Defaults are tuned to the 
 `--redirect /post/comment/confirmation`, `--redirect-param postId`, `--traversal 1/../..`, 
 override each that differs on the target.
 
-## Pick `--bypass` — resend the sensitive request (e.g. change-email) in Burp Repeater
+## Pick `--bypass` — resend the sensitive request in Burp Repeater
 
 Every bypass needs `--action` (the target endpoint) and `--field` (the forged values); 
 **Also set** lists only what each one needs on top.
