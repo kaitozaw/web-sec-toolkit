@@ -19,6 +19,8 @@ forged form fields (default `email=attacker@evil-user.net`), `--no-deliver` only
 | token rejected only when `csrfKey` cookie changes        | `cookie-key`  |
 | body `csrf` only checked against the `csrf` **cookie**   | `cookie-dup`  |
 | no token; SameSite only; GET accepted via `_method=POST` | `method-override` |
+| no token; Referer checked only when present              | `referer-absent` |
+| no token; Referer check passes if it *contains* the domain | `referer-broken` |
 
 - `reuse` / `cookie-key` log in as `wiener:peter` (`--login USER PASS`) to grab a valid
   token from `--token-path`; `cookie-key` also reuses its paired `--cookie-name` (`csrfKey`).
@@ -42,3 +44,14 @@ The exploit is a top-level navigation (`document.location`), built as `bypasses.
 - client-redirect / sibling-domain: lab-specific vector lives in the lab's `solve.py`
   (`bypasses.Nav(url).html()` → `--payload`). sibling-domain exfiltrates the chat history
   to Collaborator; read the victim's creds there and log in as them.
+
+## Referer restrictions — no token, Referer is the only defence
+
+A token-less auto-submit form plus a `<meta name="referrer">` policy on the exploit page.
+
+| Referer check                         | Vector |
+|---------------------------------------|--------|
+| validated only when the header is present | `referer-absent` — `no-referrer` suppresses the header, check is skipped |
+| passes if the Referer *contains* the real domain | `referer-broken` — `unsafe-url` + `history.pushState` puts the lab domain in the exploit URL's query, so it lands in the Referer |
+
+Both are thin solve.py pinning `--bypass`; auto-solve on delivery.
