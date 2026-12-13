@@ -4,10 +4,9 @@ import argparse
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
-from urllib.parse import urlparse
 
 from ..browser import launch
-from ..client import base_parser
+from ..client import base_parser, kv, origin
 from . import contexts, source
 
 
@@ -36,10 +35,6 @@ def arg_parser() -> argparse.ArgumentParser:
     return ap
 
 
-def _base(pairs: list[str]) -> dict[str, str]:
-    return dict(p.split("=", 1) for p in pairs)
-
-
 def _sources(name: str | None) -> list[source.Source]:
     if name is None:
         return source.CANDIDATES
@@ -62,7 +57,7 @@ def _vectors(args: argparse.Namespace, probe: str) -> Iterator[tuple[str, str]]:
 
 
 def _form(browser, args: argparse.Namespace, after=None) -> Hit | None:
-    extra = {f"[name={k}]": v for k, v in _base(args.form_field).items()}
+    extra = {f"[name={k}]": v for k, v in kv(args.form_field).items()}
     for label, payload in _vectors(args, ""):
         fields = {f"[name={args.param}]": payload, **extra}
         if browser.form_fired(args.form_view, fields, args.submit, after=after):
@@ -71,8 +66,8 @@ def _form(browser, args: argparse.Namespace, after=None) -> Hit | None:
 
 
 def solve(args: argparse.Namespace) -> Hit | None:
-    host = urlparse(args.url if "//" in args.url else f"//{args.url}").netloc
-    base = _base(args.base)
+    lab = origin(args.url)
+    base = kv(args.base)
     def _click(page):
         try:
             page.click(args.click, timeout=2000)
@@ -80,7 +75,7 @@ def solve(args: argparse.Namespace) -> Hit | None:
             pass
 
     after = _click if args.click else None
-    with launch(host, session=args.session, headless=not args.headful) as browser:
+    with launch(lab, session=args.session, headless=not args.headful) as browser:
         if args.form_view:
             return _form(browser, args, after)
         for src in _sources(args.source):

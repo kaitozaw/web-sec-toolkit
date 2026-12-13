@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-from urllib.parse import urlparse
-
 from lib.browser import launch
+from lib.client import origin
 from lib.xss import contexts, driver, source
 
 SELECTOR = "link[rel=canonical]"
@@ -9,8 +8,7 @@ _ONCLICK = "(sel) => { const e = document.querySelector(sel); return e && e.getA
 
 
 def solve(args) -> driver.Hit | None:
-    host = urlparse(args.url if "//" in args.url else f"//{args.url}").netloc
-    with launch(host, session=args.session, headless=not args.headful) as browser:
+    with launch(origin(args.url), session=args.session, headless=not args.headful) as browser:
         for payload in contexts.ACCESSKEY.payloads(args.js):
             url = source.QUERY.url(args.path, args.param, payload)
             browser.page.goto(url, wait_until="load")

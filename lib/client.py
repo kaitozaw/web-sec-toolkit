@@ -14,9 +14,21 @@ def base_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def kv(pairs: list[str] | None) -> dict[str, str]:
+    return dict(p.split("=", 1) for p in (pairs or []))
+
+
+def host(url: str) -> str:
+    return urlparse(url if "//" in url else f"//{url}").netloc
+
+
+def origin(url: str) -> str:
+    return f"https://{host(url)}"
+
+
 class Target:
-    def __init__(self, host: str, session: str | None = None, timeout: float = 15.0, http2: bool = True, retries: int = 3):
-        self.base_url = f"https://{host}"
+    def __init__(self, base_url: str, session: str | None = None, timeout: float = 15.0, http2: bool = True, retries: int = 3):
+        self.base_url = base_url
         self._session = session
         self._retries = retries
         self.client = httpx.Client(
@@ -28,8 +40,7 @@ class Target:
 
     @classmethod
     def from_url(cls, url: str, **kw) -> "Target":
-        host = urlparse(url if "//" in url else f"//{url}").netloc
-        return cls(host, **kw)
+        return cls(origin(url), **kw)
 
     def grab_cookie(self, name: str, path: str = "/") -> str | None:
         resp = self.client.get(path)

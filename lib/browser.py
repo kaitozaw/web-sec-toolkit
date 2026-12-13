@@ -5,6 +5,8 @@ from typing import Iterator
 
 from playwright.sync_api import sync_playwright
 
+from .client import host
+
 _HOOK = """
 window.__xss = false;
 const fire = () => { window.__xss = true; };
@@ -47,14 +49,14 @@ class Browser:
 
 
 @contextmanager
-def launch(host: str, session: str | None = None, headless: bool = True) -> Iterator[Browser]:
+def launch(base_url: str, session: str | None = None, headless: bool = True) -> Iterator[Browser]:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=headless)
-        context = browser.new_context(base_url=f"https://{host}")
+        context = browser.new_context(base_url=base_url)
         if session:
             context.add_cookies([{
                 "name": "session", "value": session,
-                "domain": host, "path": "/",
+                "domain": host(base_url), "path": "/",
             }])
         context.add_init_script(_HOOK)
         page = context.new_page()
