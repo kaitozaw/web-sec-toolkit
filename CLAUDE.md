@@ -4,15 +4,21 @@
 No module docstrings/header comments; minimal in-code comments.
 
 ## lib design
-`lib/client.py` is generic HTTP; each vuln class is a package `lib/<class>/`: candidate
-registries (what to try), a *driver* looping them detect → extract → print, and static
-wordlists as `data/*.json` (one value per line). The driver auto-tries the candidates,
-pins one by name, or takes a fully custom vector — each via a flag. `solve.py` stays thin:
-it builds the oracle/payload and calls `<module>.solve(...)`, extends `client.base_parser()`,
-takes the URL as a CLI arg (`Target.from_url`), auto-grabs cookies (`target.grab_cookie`).
-Lift a shared flow into a driver once two labs need it. Keep `lib` generic: a lab-specific
-exploit lives in its `solve.py` payload and extra `notes.md` steps, never as branches in
-shared code.
+`lib/client.py` is generic HTTP, with shared verbs (comment posting, exploit-server delivery,
+a headless-browser oracle) at `lib/` root; each vuln class is a package `lib/<class>/`:
+candidate registries (what to try), a *driver* looping them detect → extract → print, and
+static wordlists as `data/*.json` (one value per line). A candidate is usually a plain dataclass
+instance — a name, payload template(s), and a `Callable` field for the step that varies
+(detect, deliver), not a subclass; subclass only when a candidate needs several coordinated
+methods or its own state (`source.py`'s url + prime). A shared `Env` dataclass carries the
+run environment (lab, exploit, path, session) into it. The driver auto-tries the candidates, pins one by name,
+or takes a fully custom vector — each via a flag; its flags stay generic (`--path`, `--base`),
+never lab-specific. Split a driver when the oracle differs (script fired vs navigation landed);
+lift a shared flow into a driver once two labs need it. `solve.py` stays thin: it pins the
+lab's specifics with `set_defaults`, builds the oracle/payload and calls `<module>.solve(...)`,
+extends `client.base_parser()`, takes the URL as a CLI arg (`Target.from_url`), auto-grabs
+cookies (`target.grab_cookie`). Keep `lib` generic: a lab-specific exploit lives in its
+`solve.py` payload and extra `notes.md` steps, never as branches in shared code.
 
 ## Naming
 Name a lab dir from the vulnerability's distinguishing feature, not the page title, so

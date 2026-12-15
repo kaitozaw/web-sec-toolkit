@@ -28,7 +28,20 @@ class Browser:
         if after is not None:
             after(self.page)
         self.page.wait_for_timeout(int(wait * 1000))
-        return bool(self.page.evaluate("window.__xss === true"))
+        for frame in self.page.frames:
+            try:
+                if frame.evaluate("window.__xss === true"):
+                    return True
+            except Exception:
+                continue
+        return False
+
+    def landed(self, url: str, origin: str, *, wait: float = 1.5, after=None) -> bool:
+        self.page.goto(url, wait_until="load")
+        if after is not None:
+            after(self.page)
+        self.page.wait_for_timeout(int(wait * 1000))
+        return self.page.url.startswith(origin)
 
     def dom(self, url: str, *, wait: float = 1.0) -> str:
         self.page.goto(url, wait_until="load")

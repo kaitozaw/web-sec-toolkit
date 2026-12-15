@@ -14,7 +14,7 @@ _META = '<meta name="referrer" content="{policy}">'
 
 
 @dataclass
-class Ctx:
+class Env:
     lab: str
     action: str
     fields: dict[str, str]
@@ -63,53 +63,53 @@ class Nav:
 @dataclass
 class Bypass:
     name: str
-    build: Callable[[Ctx], Form | Nav]
+    build: Callable[[Env], Form | Nav]
     needs_token: bool = False
     needs_cookie: bool = False
 
 
-def _form(c: Ctx, **kw) -> Form:
-    return Form(c.lab, c.action, c.fields, token_name=c.token_name, **kw)
+def _form(env: Env, **kw) -> Form:
+    return Form(env.lab, env.action, env.fields, token_name=env.token_name, **kw)
 
 
-def _method(c: Ctx) -> Form:
-    return _form(c, method="GET")
+def _method(env: Env) -> Form:
+    return _form(env, method="GET")
 
 
-def _missing(c: Ctx) -> Form:
-    return _form(c)
+def _missing(env: Env) -> Form:
+    return _form(env)
 
 
-def _reuse(c: Ctx) -> Form:
-    return _form(c, token_value=c.token_value)
+def _reuse(env: Env) -> Form:
+    return _form(env, token_value=env.token_value)
 
 
-def _cookie_key(c: Ctx) -> Form:
-    return _form(c, token_value=c.token_value, inject_name=c.cookie_name, inject_value=c.cookie_value)
+def _cookie_key(env: Env) -> Form:
+    return _form(env, token_value=env.token_value, inject_name=env.cookie_name, inject_value=env.cookie_value)
 
 
-def _cookie_dup(c: Ctx) -> Form:
-    return _form(c, token_value="fake", inject_name=c.token_name, inject_value="fake")
+def _cookie_dup(env: Env) -> Form:
+    return _form(env, token_value="fake", inject_name=env.token_name, inject_value="fake")
 
 
-def _method_override(c: Ctx) -> Nav:
-    qs = urlencode({**c.fields, "_method": "POST"})
-    return Nav(f"{c.lab}{c.action}?{qs}")
+def _method_override(env: Env) -> Nav:
+    qs = urlencode({**env.fields, "_method": "POST"})
+    return Nav(f"{env.lab}{env.action}?{qs}")
 
 
-def _client_redirect(c: Ctx) -> Nav:
-    query = "%26".join(f"{k}={quote(v)}" for k, v in c.fields.items())
-    target = f"{c.traversal}{c.action}?{query}"
-    return Nav(f"{c.lab}{c.redirect}?{c.redirect_param}={target}")
+def _client_redirect(env: Env) -> Nav:
+    query = "%26".join(f"{k}={quote(v)}" for k, v in env.fields.items())
+    target = f"{env.traversal}{env.action}?{query}"
+    return Nav(f"{env.lab}{env.redirect}?{env.redirect_param}={target}")
 
 
-def _referer_absent(c: Ctx) -> Form:
-    return _form(c, referrer="no-referrer")
+def _referer_absent(env: Env) -> Form:
+    return _form(env, referrer="no-referrer")
 
 
-def _referer_broken(c: Ctx) -> Form:
-    push = f'<script>history.pushState("", "", "/?{host(c.lab)}")</script>'
-    return _form(c, referrer="unsafe-url", prefix=push)
+def _referer_broken(env: Env) -> Form:
+    push = f'<script>history.pushState("", "", "/?{host(env.lab)}")</script>'
+    return _form(env, referrer="unsafe-url", prefix=push)
 
 
 ALL = [

