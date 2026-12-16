@@ -7,58 +7,60 @@ python -m lib.dom.scan <lab-url>
 ```
 
 Fetches the page + its external `.js`, lists every source/sink hit with `file:line`.
-Pair a listed source (attacker input) with a listed sink (dangerous op), then exploit per sink:
+Pair a listed source (attacker input) with a listed sink (dangerous op), then exploit per sink.
 
 Sources to look for: `location.*` / `document.URL` / `document.referrer` / `document.baseURI`,
 `window.name`, `addEventListener('message')` (`e.data`), `document.cookie`,
 `localStorage`/`sessionStorage`, `history.state`.
 
-Sink → exploit (one line each):
+## Sink → exploit (PortSwigger order)
 
-- `eval` / `Function` / `setTimeout|setInterval(string)` → inject a JS expression (arbitrary exec).
-- `innerHTML` / `outerHTML` / `document.write` / `insertAdjacentHTML` / parse-to-DOM → `<img src=1 onerror=...>` (`<script>` won't run via innerHTML; `document.write` can also break out of the current tag).
-- jQuery `$()` / `.html()` / `.append()` → same as innerHTML; `$(location.hash)` selector→HTML injection.
-- `location=` / `.assign` / `.replace` / `window.open` → open redirect; `javascript:` URL for same-doc XSS.
-- `.src=` / `.href=` / `.action=` / `setAttribute('href'|'src')` → `javascript:` URI (href) or iframe `src`.
-- `XHR.open` / `fetch` / `setRequestHeader` → request URL / header poisoning.
-- `WebSocket()` → WebSocket-URL poisoning.
-- `JSON.parse` → client-side JSON injection; `document.evaluate` → XPath injection; `executeSql` → client-side SQLi.
-- `document.cookie=` → cookie manipulation (XSS on another page); `document.domain=` → SOP relaxation.
-- `FileReader.readAs*` → local file-path manipulation; `RegExp()` → ReDoS.
+| Vulnerability | Example sink | Exploit | Solver |
+|---|---|---|---|
+| DOM XSS | `document.write()` | `<img src=1 onerror=...>`; `document.write` can break out of the current tag | — |
+| Open redirection | `window.location` | external redirect; `javascript:` for same-doc XSS | ✓ `redirect.py` |
+| Cookie manipulation | `document.cookie` | write a cookie that triggers XSS on another page | ✓ `driver (cookie)` |
+| JavaScript injection | `eval()` | inject a JS expression → arbitrary exec (also `Function`, `setTimeout(str)`) | — |
+| Document-domain manipulation | `document.domain` | relax SOP to a parent domain | — |
+| WebSocket-URL poisoning | `WebSocket()` | control the WS URL → attacker endpoint | — |
+| Link manipulation | `element.src` | `.src`/`.href`/`setAttribute` → `javascript:` (href) or attacker URL | — |
+| Web message manipulation | `postMessage()` | `addEventListener('message')` feeds `e.data` to a sink → send a crafted message | ✓ `driver (web-msg-*)` |
+| Ajax request-header manipulation | `setRequestHeader()` | inject a header value into the AJAX request | — |
+| Local file-path manipulation | `FileReader.readAsText()` | control the file/path being read | — |
+| Client-side SQL injection | `ExecuteSql()` | inject into the WebSQL query | — |
+| HTML5-storage manipulation | `sessionStorage.setItem()` | poison stored data later read back as a source | — |
+| Client-side XPath injection | `document.evaluate()` | inject into the XPath expression | — |
+| Client-side JSON injection | `JSON.parse()` | inject JSON that changes the parsed structure | — |
+| DOM-data manipulation | `element.setAttribute()` | control an attribute (`href`/`src` → injection) | — |
+| Denial of service | `RegExp()` | catastrophic-backtracking regex (ReDoS) | — |
 
-When a sink matches a built lab below, use its solver; otherwise exploit by hand from the mapping.
+Unchecked rows: exploit by hand from the one-liner. Checked rows: run the solver below.
 
-## Script execution (driver)
+## Running the solver (checked rows)
 
-```
-python <lab>/solve.py <lab-url> <exploit-url> [--vector <name>]
-```
-
-One driver, `--vector` registry: `build(js)` → `deliver(ctx)` → loadable URL → `browser.fired`.
-
-- `web-msg-markup` — `innerHTML` sink: `<img src=1 onerror={js}>`.
-- `web-msg-js-url` — `location.href` sink w/ `indexOf('http:')` guard: `javascript:{js}//http:`.
-- `web-msg-json` — `JSON.parse`→`iframe.src`: `{"type":"load-channel","url":"javascript:{js}"}`.
-- `cookie` — URL param → `document.cookie` → reflected: breakout `'><script>{js}</script>` appended to `--path` (`/product?productId=N`); iframe redirects to `/` to fire.
-- `clobber-anchor` — DOMPurify, `cid:` allows `"`: two `<a id=defaultAvatar>` clobber `defaultAvatar.avatar`. Posts to `--path`, **fires only in the lab browser (Chrome), alert()**. No exploit server.
-- `clobber-form` — HTMLJanitor: `<input id=attributes>` clobbers `form.attributes`; `<form id=x onfocus={js}>` fires via `#x` fragment from the delivered iframe.
-
-`--path` is the page the vector acts on; pin it per lab in solve.py (`/post?postId=N`, `/product?productId=N`).
-
-Blocker → knob:
-
-- `no payload fired` but delivered → victim solves it; reload the lab (clobber-anchor: open the post in Chrome).
-- `comment rejected` / `comment form not found` → `--path /post?postId=<n>` (quote it in zsh: `'/post?postId=3'`).
-- Different sink/guard → `--payload '<raw message|comment|body fragment>'` (keeps the vector's delivery).
-- `--js` defaults to `print()`; `--no-deliver` to only store.
-
-## Open redirection (redirect.py)
+### Open redirection — `redirect.py`
 
 ```
 python portswigger/labs/dom/open-redirection/solve.py <lab-url> <exploit-url>
 ```
 
-Tries each redirect param, clicks the trigger, confirms the browser lands on the target (oracle = `landed`, not `fired`).
+### Cookie manipulation — `driver (cookie)`
 
-- `no redirect fired` → `--click '<selector>'` (trigger is not "Back to Blog") or `--param <name>` (any name).
-- `--path` carries the base page+query (default `/post?postId=1`); the target is appended as `&<param>=<exploit>/`.
+```
+python portswigger/labs/dom/cookie-manipulation/solve.py <lab-url> <exploit-url>
+```
+
+### Web message manipulation — `driver (web-msg-*)`
+
+```
+python portswigger/labs/dom/web-messages/solve.py           <lab-url> <exploit-url>   # innerHTML sink
+python portswigger/labs/dom/web-messages-js-url/solve.py     <lab-url> <exploit-url>   # location.href + indexOf('http:')
+python portswigger/labs/dom/web-messages-json-parse/solve.py <lab-url> <exploit-url>   # JSON.parse → iframe.src
+```
+
+### Also in the driver — DOM clobbering (separate topic)
+
+```
+python portswigger/labs/dom/dom-clobbering/solve.py            <lab-url>                 # clobber-anchor
+python portswigger/labs/dom/dom-clobbering-attributes/solve.py <lab-url> <exploit-url> --path '/post?postId=N'  # clobber-form
+```
