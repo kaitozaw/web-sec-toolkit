@@ -18,6 +18,7 @@ def post(
     name: str = "x",
     email: str = "x@x.net",
     website: str = "https://x.net",
+    avatar: tuple[str, bytes, str] | None = None,
 ) -> str:
     with Target.from_url(url, session=session, http2=False) as target:
         if not target._session:
@@ -34,7 +35,8 @@ def post(
             "email": email,
             "website": website,
         }
-        resp = target.post("/post/comment", data=data)
+        extra = {"files": {"avatar": avatar}} if avatar else {}
+        resp = target.post("/post/comment", data=data, **extra)
         if resp.status_code not in (200, 302):
             sys.exit(f"comment rejected (HTTP {resp.status_code})")
     return path

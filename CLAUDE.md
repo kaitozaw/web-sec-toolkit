@@ -4,43 +4,55 @@
 No module docstrings/header comments; minimal in-code comments.
 
 ## lib design
-`lib/client.py` is generic HTTP, with shared verbs (comment posting, exploit-server delivery,
-a headless-browser oracle) at `lib/` root; each vuln class is a package `lib/<class>/`:
-candidate registries (what to try), a *driver* looping them detect → extract → print, and
-static wordlists as `data/*.json` (one value per line). A candidate is usually a plain dataclass
-instance — a name, payload template(s), and a `Callable` field for the step that varies
-(detect, deliver), not a subclass; subclass only when a candidate needs several coordinated
-methods or its own state (`source.py`'s url + prime). A shared `Env` dataclass carries the
-run environment (lab, exploit, path, session) into it. The driver auto-tries the candidates, pins one by name,
-or takes a fully custom vector — each via a flag; its flags stay generic (`--path`, `--base`),
-never lab-specific. Split a driver when the oracle differs (script fired vs navigation landed);
-lift a shared flow into a driver once two labs need it. `solve.py` stays thin: it pins the
-lab's specifics with `set_defaults`, builds the oracle/payload and calls `<module>.solve(...)`,
-extends `client.base_parser()`, takes the URL as a CLI arg (`Target.from_url`), auto-grabs
-cookies (`target.grab_cookie`). Keep `lib` generic: a lab-specific exploit lives in its
-`solve.py` payload and extra `notes.md` steps, never as branches in shared code.
+`lib/client.py` is generic HTTP; cross-class verbs (comment posting, exploit-server
+delivery, a headless-browser oracle) live at `lib/` root. Each vuln class is a package
+`lib/<class>/`:
+- `vectors.py` — the payloads as plain string templates (one `{…}`-holed string per
+  technique), a few tiny shared string helpers, and a one-line `send()` that issues the
+  request and returns `resp.text`. No dataclass registries, no `Env`. A `data/*.json`
+  wordlist (one value per line) or a candidate list only when the class truly iterates
+  many variants (e.g. sqli dialects, dom source/sink lists); otherwise flat templates.
+- one thin module per technique/oracle (`probe.py`, `retrieve.py`, `oob.py`, …): a
+  `main()` that extends `client.base_parser()`, builds the payload from `vectors`, and
+  prints the raw response — no extraction/pretty-printing; the human reads it. Extract
+  only when the answer isn't legible in a single response (e.g. a table assembled over
+  many requests). Run as `python -m lib.<class>.<module> <lab-url> [flags]`.
+
+Flags stay generic and fully defaulted (`--path`, `--file`, `--body`, `--tag`, …); the
+lab's real request is pasted in by overriding them, never hard-coded in shared code. Split
+modules by technique/oracle rather than branching one driver; lift a shared flow into
+`vectors`/a module once two labs need it. A lab-specific exploit lives in its `notes.md`
+command (overridden flags), never as a branch in shared code.
+
+## labs
+No `solve.py`. Each lab folder holds `notes.md` only; its steps invoke the class's modules
+directly with `python -m lib.<class>.<module>`.
 
 ## Naming
 Name a lab dir from the vulnerability's distinguishing feature, not the page title, so
-siblings sort together: `<class>-<trait>-<detail>` (trait = defence/mechanism, detail = its
-specifics). Labs differing only by sink: append `-1`/`-2`, disambiguate in each notes.md title.
+siblings sort together: `<class>-<trait>-<detail>` (trait = the real axis, e.g.
+`non-blind`/`blind`; detail = its specifics). Labs differing only by sink: append `-1`/`-2`.
 
 ## playbooks
-Each class gets a terse `playbooks/<class>.md`: the triage flow with commands — auto run,
-diagnose the blocker from the raw response, then the manual knob per case. What to run, not why.
+Each class gets a terse `playbooks/<class>.md` as a decision tree: run `probe` first, read
+the raw response, branch on what you see; each branch gives the full command(s) with every
+flag spelled out at its default, to copy-paste and edit (path/body/tag/file) to match the
+lab. What to run, not why.
 
 ## notes.md
-Title, URL, and the final numbered steps only. When the printed URL fires on load, use
-step 2 verbatim: `Load the printed URL in the lab browser.` Only deviate for a genuine
-extra action (exploit-server delivery, building a URL, clicking, commenting).
+Title (the official PortSwigger lab page title, verbatim), URL, and the final numbered
+steps only. When one lab dir covers several variants, list each URL and use the shared
+generic title. When the printed URL fires on load, use step 2 verbatim: `Load the printed
+URL in the lab browser.` Only deviate for a genuine extra action (exploit-server delivery,
+building a URL, clicking, commenting, reading a Collaborator hit).
 
 ```
-# <Lab title>
+# <Lab title — verbatim from the lab page>
 
 <lab URL>
 
 ## Exploit
 
-1. python portswigger/labs/<class>/<lab>/solve.py <lab-url>
+1. python -m lib.<class>.<module> <lab-url> [flags]
 2. <what to do with the recovered value>
 ```
