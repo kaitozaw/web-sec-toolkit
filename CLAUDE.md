@@ -24,22 +24,22 @@ modules by technique/oracle rather than branching one driver; lift a shared flow
 `vectors`/a module once two labs need it. A lab-specific exploit lives in its `notes.md`
 command (overridden flags), never as a branch in shared code.
 
-## labs
-No `solve.py`. Each lab folder holds `notes.md` only; its steps invoke the class's modules
-directly with `python -m lib.<class>.<module>`.
-
-## Naming
-Name a lab dir from the vulnerability's distinguishing feature, not the page title, so
-siblings sort together: `<class>-<trait>-<detail>` (trait = the real axis, e.g.
-`non-blind`/`blind`; detail = its specifics). Labs differing only by sink: append `-1`/`-2`.
-
 ## playbooks
 Each class gets a terse `playbooks/<class>.md` as a decision tree: run `probe` first, read
 the raw response, branch on what you see; each branch gives the full command(s) with every
 flag spelled out at its default, to copy-paste and edit (path/body/tag/file) to match the
 lab. What to run, not why.
 
-## notes.md
+## labs
+No `solve.py`. Each lab folder holds `notes.md` only; its steps invoke the class's modules
+directly with `python -m lib.<class>.<module>`.
+
+### Naming
+Name a lab dir from the vulnerability's distinguishing feature, not the page title, so
+siblings sort together: `<class>-<trait>-<detail>` (trait = the real axis, e.g.
+`non-blind`/`blind`; detail = its specifics). Labs differing only by sink: append `-1`/`-2`.
+
+### notes.md
 Title (the official PortSwigger lab page title, verbatim), URL, and the final numbered
 steps only. When one lab dir covers several variants, list each URL and use the shared
 generic title. When the printed URL fires on load, use step 2 verbatim: `Load the printed
