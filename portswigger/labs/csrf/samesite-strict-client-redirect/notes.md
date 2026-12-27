@@ -4,5 +4,5 @@ https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions/lab-sa
 
 ## Exploit
 
-1. `python portswigger/labs/csrf/samesite-strict-client-redirect/solve.py <lab-url> <exploit-url>`
-2. The script delivers the exploit to the victim; the lab is solved after the redirect fires.
+1. `python -m lib.csrf.client_redirect <lab-url> <exploit-url>`
+2. The exploit is delivered to the victim; the lab is solved after the redirect fires.

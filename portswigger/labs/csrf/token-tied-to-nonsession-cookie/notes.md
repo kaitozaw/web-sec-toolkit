@@ -4,5 +4,5 @@ https://portswigger.net/web-security/csrf/bypassing-token-validation/lab-token-t
 
 ## Exploit
 
-1. `python portswigger/labs/csrf/token-tied-to-nonsession-cookie/solve.py <lab-url> <exploit-url>`
-2. The script delivers the exploit to the victim; the lab is solved.
+1. Log in, read a valid `csrf` token and its matching `csrfKey` cookie from your own session (Burp), then `python -m lib.csrf.form <lab-url> <exploit-url> --token-value <valid-token> --inject-name csrfKey --inject-value <valid-csrfKey>`
+2. The exploit is delivered to the victim; the lab is solved.

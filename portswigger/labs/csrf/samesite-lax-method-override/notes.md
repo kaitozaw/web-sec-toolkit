@@ -4,5 +4,5 @@ https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions/lab-sa
 
 ## Exploit
 
-1. `python portswigger/labs/csrf/samesite-lax-method-override/solve.py <lab-url> <exploit-url>`
-2. The script delivers the exploit to the victim; the lab is solved.
+1. `python -m lib.csrf.method_override <lab-url> <exploit-url>`
+2. The exploit is delivered to the victim; the lab is solved.

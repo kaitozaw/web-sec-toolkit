@@ -4,5 +4,5 @@ https://portswigger.net/web-security/csrf/bypassing-token-validation/lab-token-d
 
 ## Exploit
 
-1. `python portswigger/labs/csrf/token-duplicated-in-cookie/solve.py <lab-url> <exploit-url>`
-2. The script delivers the exploit to the victim; the lab is solved.
+1. `python -m lib.csrf.form <lab-url> <exploit-url> --token-value fake --inject-name csrf --inject-value fake`
+2. The exploit is delivered to the victim; the lab is solved.
