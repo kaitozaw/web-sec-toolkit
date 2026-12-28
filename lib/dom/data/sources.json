@@ -1,13 +1,16 @@
 [
   {"name": "location", "pattern": "\\blocation\\b"},
-  {"name": "document.URL", "pattern": "document\\.(?:URL|documentURI|URLUnencoded)\\b"},
+  {"name": "document.URL", "pattern": "document\\.URL\\b"},
+  {"name": "document.documentURI", "pattern": "document\\.documentURI\\b"},
+  {"name": "document.URLUnencoded", "pattern": "document\\.URLUnencoded\\b"},
   {"name": "document.baseURI", "pattern": "document\\.baseURI\\b"},
   {"name": "document.referrer", "pattern": "document\\.referrer\\b"},
-  {"name": "document.cookie", "pattern": "document\\.cookie\\b"},
   {"name": "window.name", "pattern": "window\\.name\\b"},
-  {"name": "web-message", "pattern": "addEventListener\\(\\s*['\"]message['\"]|onmessage\\s*="},
-  {"name": "history.state", "pattern": "history\\.state\\b"},
+  {"name": "document.cookie", "pattern": "document\\.cookie\\b"},
   {"name": "localStorage", "pattern": "\\blocalStorage\\b"},
   {"name": "sessionStorage", "pattern": "\\bsessionStorage\\b"},
-  {"name": "indexedDB", "pattern": "\\b(?:moz|webkit|ms)?[iI]ndexedDB\\b"}
+  {"name": "indexedDB", "pattern": "\\b(?:moz|webkit|ms)?[iI]ndexedDB\\b"},
+  {"name": "Database", "pattern": "\\b(?:openDatabase|Database)\\b"},
+  {"name": "history.state", "pattern": "history\\.(?:state|pushState|replaceState)\\b"},
+  {"name": "web-message", "pattern": "addEventListener\\(\\s*['\"]message['\"]|onmessage\\s*="}
 ]

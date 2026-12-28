@@ -27,7 +27,6 @@ class Source:
 class Sink:
     name: str
     pattern: str
-    exploit: str
 
 
 @dataclass
@@ -37,7 +36,6 @@ class Hit:
     file: str
     line: int
     text: str
-    exploit: str = ""
 
 
 SOURCES = [Source(**s) for s in json.loads((_DATA / "sources.json").read_text())]
@@ -86,8 +84,15 @@ def scan(args: argparse.Namespace) -> list[Hit]:
                     hits.append(Hit("source", src.name, name, line_no, text))
             for snk, rx in _SINKS:
                 if rx.search(line):
-                    hits.append(Hit("sink", snk.name, name, line_no, text, snk.exploit))
+                    hits.append(Hit("sink", snk.name, name, line_no, text))
     return hits
+
+
+def _dump(label: str, hits: list[Hit]) -> None:
+    print(label)
+    for name in dict.fromkeys(h.name for h in hits):
+        for h in (x for x in hits if x.name == name):
+            print(f"  {h.name:24} {h.file}:{h.line}  | {h.text}")
 
 
 def report(hits: list[Hit]) -> None:
@@ -96,17 +101,11 @@ def report(hits: list[Hit]) -> None:
     sources = [h for h in hits if h.kind == "source"]
     sinks = [h for h in hits if h.kind == "sink"]
     if sources:
-        print("SOURCES")
-        for name in dict.fromkeys(h.name for h in sources):
-            for h in (x for x in sources if x.name == name):
-                print(f"  {h.name:16} {h.file}:{h.line}  | {h.text}")
+        _dump("SOURCES", sources)
     if sinks:
-        print("\nSINKS")
-        for name in dict.fromkeys(h.name for h in sinks):
-            group = [h for h in sinks if h.name == name]
-            print(f"  {name}  -> {group[0].exploit}")
-            for h in group:
-                print(f"    {h.file}:{h.line}  | {h.text}")
+        if sources:
+            print()
+        _dump("SINKS", sinks)
 
 
 def main() -> None:
