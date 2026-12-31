@@ -4,5 +4,5 @@ https://portswigger.net/web-security/cross-site-scripting/dom-based/lab-document
 
 ## Exploit
 
-1. `python portswigger/labs/xss/dom-document-write-select/solve.py <lab-url>`
+1. `python -m lib.xss.fire <lab-url> --path /product --param storeId --base productId=1`
 2. Load the printed URL in the lab browser.

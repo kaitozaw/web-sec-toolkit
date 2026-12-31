@@ -4,5 +4,5 @@ https://portswigger.net/web-security/cross-site-scripting/dom-based/lab-angularj
 
 ## Exploit
 
-1. `python portswigger/labs/xss/dom-angularjs/solve.py <lab-url>`
+1. `python -m lib.xss.fire <lab-url>`
 2. Load the printed URL in the lab browser.

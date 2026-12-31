@@ -10,8 +10,8 @@ from urllib.parse import urlparse
 import httpx
 
 from ..client import base_parser
+from .vectors import MARKER
 
-MARKER = "xSsPr0be9"
 WORKERS = 10
 TIMEOUT = 15.0
 RETRIES = 2
@@ -53,33 +53,22 @@ def allowed_events(base, cookies, path, param, tag, events=EVENTS):
     return _filter(base, cookies, path, param, events, lambda e: f"<{tag} {e}=1>")
 
 
-def arg_parser() -> argparse.ArgumentParser:
+def main() -> None:
     ap = argparse.ArgumentParser(parents=[base_parser()])
     ap.add_argument("--path", default="/")
     ap.add_argument("--param", default="search")
     ap.add_argument("--event-tag", help="tag used to probe event handlers (default: first allowed tag)")
-    return ap
+    args = ap.parse_args()
 
-
-def solve(args: argparse.Namespace) -> tuple[list[str], str | None, list[str]]:
     base = _base_url(args.url)
     cookies = {"session": args.session} if args.session else None
     tags = allowed_tags(base, cookies, args.path, args.param)
-    tag = args.event_tag or (tags[0] if tags else None)
-    events = allowed_events(base, cookies, args.path, args.param, tag) if tag else []
-    return tags, tag, events
-
-
-def report(result: tuple[list[str], str | None, list[str]]) -> None:
-    tags, tag, events = result
     if not tags:
         sys.exit("no tags allowed; check --path / --param (reflection point)")
+    tag = args.event_tag or tags[0]
+    events = allowed_events(base, cookies, args.path, args.param, tag)
     print("allowed tags:  ", ", ".join(tags))
     print(f"allowed events (on <{tag}>):", ", ".join(events) if events else "(none)")
-
-
-def main() -> None:
-    report(solve(arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

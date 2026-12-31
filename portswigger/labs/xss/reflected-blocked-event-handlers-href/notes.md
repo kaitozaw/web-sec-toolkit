@@ -4,5 +4,5 @@ https://portswigger.net/web-security/cross-site-scripting/contexts/lab-event-han
 
 ## Exploit
 
-1. `python portswigger/labs/xss/reflected-blocked-event-handlers-href/solve.py <lab-url>`
+1. `python -m lib.xss.fire <lab-url> --click 'text=Click me'`
 2. Load the printed URL in the lab browser and click the "Click me" link.

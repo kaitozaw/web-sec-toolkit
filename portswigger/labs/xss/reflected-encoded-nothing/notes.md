@@ -4,5 +4,5 @@ https://portswigger.net/web-security/cross-site-scripting/reflected/lab-html-con
 
 ## Exploit
 
-1. `python portswigger/labs/xss/reflected-encoded-nothing/solve.py <lab-url>`
+1. `python -m lib.xss.fire <lab-url>`
 2. Load the printed URL in the lab browser.

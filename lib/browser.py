@@ -15,6 +15,11 @@ for (const name of ['alert', 'print', 'confirm', 'prompt']) {
 }
 """
 
+_ATTR = """
+([sel, attr, needle]) => [...document.querySelectorAll(sel)]
+    .some(e => (e.getAttribute(attr) || '').includes(needle))
+"""
+
 
 class Browser:
     def __init__(self, page, session: str | None = None):
@@ -42,6 +47,29 @@ class Browser:
             after(self.page)
         self.page.wait_for_timeout(int(wait * 1000))
         return self.page.url.startswith(origin)
+
+    def attr_fired(self, url: str, selector: str, attr: str, needle: str, *,
+                   wait: float = 1.5, after=None, prime: str | None = None) -> bool:
+        if prime is not None:
+            self.page.goto(prime, wait_until="load")
+        self.page.goto(url, wait_until="load")
+        if after is not None:
+            after(self.page)
+        self.page.wait_for_timeout(int(wait * 1000))
+        return bool(self.page.evaluate(_ATTR, [selector, attr, needle]))
+
+    def form_attr_fired(self, view: str, fields: dict[str, str], submit: str,
+                        selector: str, attr: str, needle: str, *, wait: float = 1.5, after=None) -> bool:
+        self.page.goto(view, wait_until="load")
+        for selector_, value in fields.items():
+            self.page.fill(selector_, value)
+        self.page.click(submit)
+        self.page.wait_for_timeout(int(wait * 1000))
+        self.page.goto(view, wait_until="load")
+        if after is not None:
+            after(self.page)
+        self.page.wait_for_timeout(int(wait * 1000))
+        return bool(self.page.evaluate(_ATTR, [selector, attr, needle]))
 
     def dom(self, url: str, *, wait: float = 1.0) -> str:
         self.page.goto(url, wait_until="load")

