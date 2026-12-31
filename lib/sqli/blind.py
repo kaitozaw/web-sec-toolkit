@@ -1,20 +1,11 @@
 from __future__ import annotations
 
-import argparse
 import sys
 from typing import Callable
 
-from ..client import Target, base_parser
 from .dialects import CANDIDATES, Dialect
 
 Oracle = Callable[[Dialect, str], bool]
-MakeOracle = Callable[[Target, str], Oracle]
-
-
-def arg_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(parents=[base_parser()])
-    ap.add_argument("--tracking-id")
-    return ap
 
 
 def detect(oracle: Oracle) -> Dialect | None:
@@ -67,11 +58,7 @@ def extract_string(
     return "".join(chars)
 
 
-def solve(target: Target, args: argparse.Namespace, make_oracle: MakeOracle, expr: str) -> None:
-    tracking_id = args.tracking_id or target.grab_cookie("TrackingId")
-    if not tracking_id:
-        sys.exit("no TrackingId from server; pass --tracking-id")
-    oracle = make_oracle(target, tracking_id)
+def run(oracle: Oracle, expr: str) -> None:
     dialect = detect(oracle)
     if dialect is None:
         sys.exit("could not fingerprint the database dialect")
